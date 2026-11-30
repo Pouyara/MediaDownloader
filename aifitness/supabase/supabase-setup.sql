@@ -17,6 +17,7 @@ create table if not exists public.profiles (
 );
 alter table public.profiles add column if not exists source text;               -- "how did you hear about us"
 alter table public.profiles add column if not exists free_access boolean not null default false;
+alter table public.profiles add column if not exists sub_tier text;   -- 'standard' or 'pro' (Pro = AI coach and other OpenAI features)
 alter table public.profiles add column if not exists stripe_customer_id text unique;
 alter table public.profiles add column if not exists sub_id text;
 alter table public.profiles add column if not exists sub_status text;          -- Stripe status: active, trialing, past_due, canceled, unpaid, incomplete...
@@ -94,6 +95,7 @@ language sql stable security definer set search_path = public as $$
     'free_access', p.free_access,
     'sub_status', p.sub_status,
     'sub_plan', p.sub_plan,
+    'tier', case when p.is_admin or p.free_access then 'pro' else coalesce(p.sub_tier,'standard') end,
     'sub_period_end', p.sub_period_end,
     'sub_cancel_at_period_end', p.sub_cancel_at_period_end,
     'require_approval_for_paid', (select require_approval_for_paid from public.app_config where id = 1),
@@ -156,9 +158,10 @@ begin
 end $$;
 
 -- Called ONLY by the Stripe webhook (server key). Links a payment to a person and records the subscription.
+drop function if exists public.apply_stripe_subscription(uuid,text,text,text,text,text,timestamptz,boolean);
 create or replace function public.apply_stripe_subscription(
   p_user uuid, p_email text, p_customer text, p_sub text, p_status text, p_plan text,
-  p_period_end timestamptz, p_cancel_at_period_end boolean) returns text
+  p_period_end timestamptz, p_cancel_at_period_end boolean, p_tier text default null) returns text
 language plpgsql security definer set search_path = public as $$
 declare target uuid;
 begin
@@ -168,7 +171,7 @@ begin
   if target is null then return 'no matching member'; end if;
   update public.profiles set
     stripe_customer_id = coalesce(stripe_customer_id, p_customer),
-    sub_id = p_sub, sub_status = p_status, sub_plan = coalesce(p_plan, sub_plan),
+    sub_id = p_sub, sub_status = p_status, sub_plan = coalesce(p_plan, sub_plan), sub_tier = coalesce(p_tier, sub_tier),
     sub_period_end = p_period_end, sub_cancel_at_period_end = coalesce(p_cancel_at_period_end,false),
     sub_updated_at = now()
   where id = target;
@@ -190,14 +193,14 @@ revoke all on function public.admin_set_free_access(uuid,boolean) from public, a
 revoke all on function public.admin_set_config(boolean) from public, anon;
 revoke all on function public.delete_my_account() from public, anon;
 revoke all on function public.my_access() from public, anon;
-revoke all on function public.apply_stripe_subscription(uuid,text,text,text,text,text,timestamptz,boolean) from public, anon, authenticated;
+revoke all on function public.apply_stripe_subscription(uuid,text,text,text,text,text,timestamptz,boolean,text) from public, anon, authenticated;
 revoke all on function public.profile_has_access(public.profiles) from public, anon, authenticated;
 grant execute on function public.admin_set_status(uuid,text) to authenticated;
 grant execute on function public.admin_set_free_access(uuid,boolean) to authenticated;
 grant execute on function public.admin_set_config(boolean) to authenticated;
 grant execute on function public.delete_my_account() to authenticated;
 grant execute on function public.my_access() to authenticated;
-grant execute on function public.apply_stripe_subscription(uuid,text,text,text,text,text,timestamptz,boolean) to service_role;
+grant execute on function public.apply_stripe_subscription(uuid,text,text,text,text,text,timestamptz,boolean,text) to service_role;
 
 -- ---------------------------------------------------------------------------
 -- AFTER you sign up on the website yourself, run this ONE line (with your email)
