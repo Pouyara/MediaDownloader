@@ -73,7 +73,6 @@ begin
   on conflict (id) do nothing;
   select id into ref from public.profiles where ref_code = lower(new.raw_user_meta_data->>'ref') and id <> new.id;
   if ref is not null then
-    select referral_days into d from public.app_config where id = 1;
     update public.profiles set referred_by = ref, source = coalesce(source,'friend') where id = new.id;
   end if;
   perform public.apply_invite(new.id, new.email);
