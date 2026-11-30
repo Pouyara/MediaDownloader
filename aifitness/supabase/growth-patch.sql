@@ -2,6 +2,7 @@
 alter table public.profiles add column if not exists ref_code text unique;
 alter table public.profiles add column if not exists referred_by uuid references public.profiles(id) on delete set null;
 alter table public.profiles add column if not exists coupon_code text;
+alter table public.profiles add column if not exists ref_rewarded_at timestamptz;
 alter table public.app_config add column if not exists referral_days int not null default 7 check (referral_days between 0 and 365);
 update public.profiles set ref_code = substr(md5(id::text || 'myaifit'),1,8) where ref_code is null;
 
@@ -64,7 +65,7 @@ end $$;
 -- Sign-up: profile, invite code, referral reward, manager invites.
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
-declare ref uuid; d int;
+declare ref uuid;
 begin
   insert into public.profiles(id, email, display_name, source, ref_code)
   values (new.id, new.email, coalesce(new.raw_user_meta_data->>'display_name', new.raw_user_meta_data->>'full_name', split_part(new.email,'@',1)),
@@ -74,14 +75,26 @@ begin
   if ref is not null then
     select referral_days into d from public.app_config where id = 1;
     update public.profiles set referred_by = ref, source = coalesce(source,'friend') where id = new.id;
-    if coalesce(d,0) > 0 then   -- the friend who invited gets extra free days (paying members: recorded for a Stripe credit later)
-      update public.profiles set trial_ends_at = greatest(coalesce(trial_ends_at, now()), now()) + make_interval(days => d), trial_tier = coalesce(trial_tier,'pro')
-       where id = ref and not coalesce(sub_status,'') in ('active','trialing') and not free_access and not is_admin;
-    end if;
   end if;
   perform public.apply_invite(new.id, new.email);
   return new;
 end $$;
+
+-- Manager approves a referral: the member who invited gets the reward days.
+create or replace function public.admin_reward_referral(friend uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare ref uuid; d int;
+begin
+  if not public.is_admin() then raise exception 'Only the admin can do this'; end if;
+  select referred_by into ref from public.profiles where id = friend and ref_rewarded_at is null;
+  if ref is null then raise exception 'Nothing to reward'; end if;
+  select referral_days into d from public.app_config where id = 1;
+  update public.profiles set trial_ends_at = greatest(coalesce(trial_ends_at, now()), now()) + make_interval(days => greatest(d,0)), trial_tier = coalesce(trial_tier,'pro')
+   where id = ref and not free_access and not is_admin and not coalesce(sub_status,'') in ('active','trialing');
+  update public.profiles set ref_rewarded_at = now() where id = friend;
+end $$;
+revoke all on function public.admin_reward_referral(uuid) from public, anon;
+grant execute on function public.admin_reward_referral(uuid) to authenticated;
 
 create or replace function public.admin_set_referral_days(days int) returns void
 language plpgsql security definer set search_path = public as $$
@@ -94,6 +107,7 @@ create or replace function public.my_referrals() returns jsonb
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object('code', (select ref_code from public.profiles where id = auth.uid()),
     'count', (select count(*) from public.profiles where referred_by = auth.uid()),
+    'rewarded', (select count(*) from public.profiles where referred_by = auth.uid() and ref_rewarded_at is not null),
     'reward_days', (select referral_days from public.app_config where id = 1));
 $$;
 
