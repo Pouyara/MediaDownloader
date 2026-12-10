@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyAIFit Manager</title><meta name="robots" content="noindex">
+<link rel="icon" href="../app/icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f6f5f1;--surface:#fff;--s2:#f1efe9;--line:#e5e2da;--fg:#121212;--muted:#686660;--hot:#ff4b1f;--acc:#d9390f;--acc-soft:#ffe6dc;--good:#178048;--good-soft:#dcf2e5;--warn:#a86400;--warn-soft:#fbecd2;--bad:#c0302b;--bad-soft:#f8dedd;--side:#121212;
+  --display:'Archivo',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:var(--acc)}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:#cfcdc7;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.logo{display:flex;align-items:center;gap:8px;color:#fff;font:900 italic 20px var(--display);padding:4px 10px 18px;letter-spacing:-.02em}
+aside .grp{font:700 11px var(--display);letter-spacing:.14em;text-transform:uppercase;color:#7d7b75;padding:14px 10px 6px}
+aside button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:9px 10px;border-radius:9px;color:#cfcdc7;font-weight:500}
+aside button:hover{background:#1f1f1f;color:#fff}
+aside button[aria-current=true]{background:#fff;color:#121212;font-weight:700}
+aside .bdg{background:var(--hot);color:#fff;border-radius:999px;font-size:11px;padding:0 7px;font-weight:700}
+main{min-width:0;padding:22px 32px 60px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.top h1{font:900 italic 30px var(--display);text-transform:uppercase;letter-spacing:-.02em;margin:0;flex:1}
+.who{color:var(--muted);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border-radius:9px;font-weight:600;border:1px solid var(--line);background:var(--surface);white-space:nowrap}
+.btn:hover{border-color:#c9c5bb}
+.btn.pri{background:var(--fg);color:#fff;border-color:var(--fg)}
+.btn.hot{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.bad{color:var(--bad)}
+.btn.sm{min-height:30px;padding:0 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{font-size:16px;margin:0 0 12px}
+.grid{display:grid;gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left}
+.kpi b{display:block;font:800 26px var(--display);letter-spacing:-.01em}
+.kpi span{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.cols{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap;position:sticky;top:0;background:var(--surface)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.row:hover td{background:#faf9f6;cursor:pointer}
+tr.sel td{background:var(--acc-soft)!important}
+.tbl{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:auto}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--s2);white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}.pill.acc{background:var(--acc-soft);color:var(--acc)}
+.muted{color:var(--muted)}.small{font-size:12px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:13px}
+.chip[aria-pressed=true]{background:var(--fg);color:#fff;border-color:var(--fg)}
+input[type=text],input[type=email],input[type=number],input[type=search],input[type=date],input[type=url],select,textarea{min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--surface);padding:0 10px;width:100%}
+textarea{padding:8px 10px;min-height:90px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;align-items:end}
+.form .full{grid-column:1/-1}
+.bulk{position:sticky;bottom:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--fg);color:#fff;padding:10px 14px;border-radius:12px;margin-top:12px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.bulk .btn{background:#2a2a2a;border-color:#3a3a3a;color:#fff}
+.bulk select,.bulk input{background:#2a2a2a;border-color:#3a3a3a;color:#fff;width:auto;min-height:32px}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);background:var(--surface);border-left:1px solid var(--line);box-shadow:-20px 0 50px -20px rgba(0,0,0,.25);overflow:auto;padding:22px;z-index:20;display:flex;flex-direction:column;gap:14px}
+.drawer h2{font:900 italic 22px var(--display);text-transform:uppercase;margin:0}
+.thumb{width:44px;height:44px;border-radius:9px;background:#ddd center/cover;flex:none}
+.thumb.big{width:100%;height:200px;border-radius:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--fg);color:#fff;padding:10px 18px;border-radius:10px;z-index:50;font-weight:600}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:140px}
+.bars div{flex:1;background:var(--hot);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.bars div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--fg);color:#fff;font-size:11px;padding:2px 6px;border-radius:5px;white-space:nowrap}
+.hbar{display:grid;grid-template-columns:120px 1fr 30px;gap:10px;align-items:center;margin:6px 0}
+.hbar i{display:block;height:8px;border-radius:4px;background:var(--hot)}
+.msg{max-width:80%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--fg);color:#fff}.msg.them{background:var(--s2)}
+.gate{max-width:420px;margin:12vh auto;padding:28px}
+.sw{position:relative;width:44px;height:24px;border-radius:12px;background:#ccc;border:0;flex:none}.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true]{background:var(--good)}.sw[aria-checked=true]::after{left:23px}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.setrow:last-child{border:0}
+@media (max-width:900px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px}aside .grp,aside .logo{display:none}aside button{flex:none;width:auto}main{padding:16px}.cols{grid-template-columns:1fr}}
+</style></head>
+<body><div id="root"></div>
+<script src="../app/supabase.js"></script><script src="../app/config.js"></script>
+<script>
+(function(){
+const cfg=window.SETWISE_CONFIG||{};
+const sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=s=>document.querySelector(s), root=$('#root');
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=t=>t?new Date(t).toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'}):'–';
+const money=n=>new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(n||0);
+const daysLeft=t=>Math.max(0,Math.ceil((new Date(t)-Date.now())/864e5));
+let user=null, acc=null, view=(location.hash.slice(1)||'overview'), D={}, sel=new Set(), drawer=null, q='', filt='all', ctype='exercise', base=null, busy=false, toastT=null, ticketF='open';
+const NAV=[['Manage',[['overview','Overview'],['members','Members'],['invites','Invites'],['referrals','Referrals'],['coupons','Coupons'],['support','Support']]],
+  ['Content',[['content','Exercises & content'],['announce','Announcements'],['website','Website text']]],
+  ['Business',[['plans','Plans & features'],['payments','Payments'],['settings','Settings'],['errors','App errors']]]];
+function toast(m){ let t=$('.toast'); if(!t){ t=document.createElement('div'); t.className='toast'; document.body.appendChild(t);} t.textContent=m; clearTimeout(toastT); toastT=setTimeout(()=>t.remove(),2600); }
+async function rpc(n,a,ok){ const {data,error}=await sb.rpc(n,a); if(error){ toast(error.message); return null; } if(ok) toast(ok); return data===null?true:data; }
+async function load(){
+  const r=await Promise.all([
+    sb.from('profiles').select('*').order('created_at',{ascending:false}),
+    sb.from('app_config').select('*').maybeSingle(),
+    sb.from('invites').select('*').order('created_at',{ascending:false}),
+    sb.from('tickets').select('*').order('updated_at',{ascending:false}),
+    sb.from('coupons').select('*').order('created_at',{ascending:false}),
+    sb.from('content').select('*')]);
+  D={members:r[0].data||[],cfg:r[1].data||{},invites:r[2].data||[],tickets:r[3].data||[],coupons:r[4].data||[],content:r[5].data||[]};
+  if(!base){ try{ base=await fetch('base.json',{cache:'no-store'}).then(x=>x.json()); }catch(e){ base={exercise:[],program:[],recipe:[],article:[]}; } }
+  render();
+}
+const plans=()=>D.cfg.plans||{standard:{name:'Smart',monthly:9.99,yearly:79},pro:{name:'AI Pro',monthly:19.99,yearly:159}};
+const tn=k=>plans()[k==='standard'?'standard':'pro'].name;
+function st(m){
+  if(m.is_admin) return ['admin','Manager','acc'];
+  if(m.status==='rejected') return ['blocked','Blocked','bad'];
+  const pay=['active','trialing'].includes(m.sub_status)&&(!m.sub_period_end||new Date(m.sub_period_end)>Date.now()-3*864e5);
+  if(pay) return ['paying',tn(m.sub_tier)+' · '+(m.sub_plan||'monthly'),'good'];
+  if(m.free_access) return ['free','Free '+tn(m.access_tier||'pro'),'acc'];
+  if(m.trial_ends_at&&new Date(m.trial_ends_at)>Date.now()) return ['trial','Trial · '+daysLeft(m.trial_ends_at)+'d left','acc'];
+  if(m.sub_status==='past_due') return ['pastdue','Payment failed','bad'];
+  if(m.sub_status) return ['lapsed','Cancelled',''];
+  if(m.trial_ends_at) return ['trialover','Trial ended','warn'];
+  return ['new','New, no trial',''];
+}
+let mfa=null, mfaQR=null, mfaFid=null, errs=null;
+function mfaView(){ const enroll=mfa==='enroll';
+  root.innerHTML=`<form class="gate card" data-f="mfa" style="max-width:420px"><div class="logo" style="color:var(--fg);padding:0 0 10px">MYAIFIT MANAGER</div>
+    <h2>${enroll?'Turn on 2-step sign-in':'Enter your 6-digit code'}</h2>
+    ${enroll?`<p class="small">The manager area can change members and money, so it needs a second step. One time only:</p>
+      <ol class="small" style="padding-left:18px;line-height:1.6"><li>On your phone, open an authenticator app (Google Authenticator, Microsoft Authenticator or 1Password).</li><li>Tap <b>+</b> and scan this code.</li><li>Type the 6 digits it shows below.</li></ol>
+      ${mfaQR?`<img src="${mfaQR}" alt="QR code for your authenticator app" style="width:200px;height:200px;display:block;margin:8px auto;background:#fff;padding:8px;border-radius:10px">`:'<p class="muted">Making your code…</p>'}`
+    :`<p class="small muted">Open your authenticator app and type the code for MyAIFit.</p>`}
+    <label class="f">Code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required style="font-size:22px;letter-spacing:.3em;text-align:center"></label>
+    <button class="btn pri" style="width:100%;margin-top:10px">${enroll?'Turn on and continue':'Continue'}</button>
+    <p class="small muted">Lost your phone? Another manager can reset it in Supabase (Authentication, Users, your account, Remove factor).</p>
+    <button type="button" class="btn" data-a="signout">Sign out</button></form>`; }
+async function mfaCheck(){ const {data:l}=await sb.auth.mfa.getAuthenticatorAssuranceLevel(); if(l&&l.nextLevel==='aal2'&&l.currentLevel!=='aal2'){ const {data:f}=await sb.auth.mfa.listFactors(); mfaFid=(f.totp||[]).find(x=>x.status==='verified')?.id; mfa='challenge'; return true; } return false; }
+async function mfaEnrollStart(){ mfa='enroll'; mfaQR=null; mfaView(); const {data:f}=await sb.auth.mfa.listFactors(); for(const x of (f?.all||[])) if(x.status!=='verified') await sb.auth.mfa.unenroll({factorId:x.id});
+  const {data,error}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'MyAIFit manager'}); if(error){ toast(error.message); return; } mfaFid=data.id; mfaQR=data.totp.qr_code; mfaView(); }
+function vErrors(){ if(!errs){ sb.rpc('admin_errors',{lim:300}).then(({data,error})=>{ errs=error?[]:data||[]; if(error) toast(error.message); render(); }); return '<p class="muted">Loading…</p>'; }
+  const grp={}; for(const e of errs){ const k=e.msg; (grp[k]=grp[k]||{n:0,last:e,users:new Set()}).n++; if(e.user_id) grp[k].users.add(e.user_id); }
+  const rows=Object.entries(grp).sort((a,b)=>b[1].n-a[1].n);
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2>App errors (last 90 days)</h2>${errs.length?'<button class="btn" data-a="errclear">Clear all</button>':''}</div>
+    <p class="small muted">Problems members' browsers hit, grouped by message. Most common first. Members don't see this.</p>
+    ${rows.length?`<div class="tbl"><table><thead><tr><th>Times</th><th>People</th><th>Error</th><th>Last seen</th><th>Where</th></tr></thead><tbody>${rows.map(([m,g])=>`<tr><td><b>${g.n}</b></td><td>${g.users.size}</td><td style="max-width:420px;overflow-wrap:anywhere">${E(m)}<div class="small muted">${E((g.last.src||'').split('/').pop())}${g.last.line?':'+g.last.line:''}</div></td><td>${new Date(g.last.at).toLocaleString()}</td><td class="small">${E(g.last.page||'')}<br><span class="muted">${E((g.last.ua||'').slice(0,60))}</span></td></tr>`).join('')}</tbody></table></div>`:'<p>✓ No errors reported.</p>'}</div>`; }
+function render(){
+  if(!user) return gate();
+  if(mfa) return mfaView();
+  if(!acc?.is_admin) return root.innerHTML=`<div class="gate card"><h2>Managers only</h2><p class="muted">${E(user.email)} isn't a manager account.</p><button class="btn" data-a="signout">Sign out</button> <a class="btn" href="../app/">Open the app</a></div>`;
+  const openT=(D.tickets||[]).filter(t=>t.status==='open').length, pendRef=(D.members||[]).filter(m=>m.referred_by&&!m.ref_rewarded_at).length;
+  const title=NAV.flatMap(g=>g[1]).find(x=>x[0]===view)?.[1]||'Overview';
+  const V={errors:vErrors,overview:vOverview,members:vMembers,invites:vInvites,referrals:vReferrals,coupons:vCoupons,support:vSupport,content:vContent,announce:vAnnounce,website:vWebsite,plans:vPlans,payments:vPayments,settings:vSettings}[view]||vOverview;
+  root.innerHTML=`<div class="app"><aside><div class="logo"><svg width="26" height="24" viewBox="22 4 76 82"><g transform="skewX(-12)"><rect x="30" y="28" width="16" height="56" rx="3" fill="#fff"/><rect x="52" y="18" width="16" height="66" rx="3" fill="#fff"/><rect x="74" y="8" width="16" height="76" rx="3" fill="#ff4b1f"/></g></svg>MYAIFIT</div>
+    ${NAV.map(([g,items])=>`<div class="grp">${g}</div>${items.map(([k,l])=>`<button data-a="nav" data-v="${k}" aria-current="${view===k}">${l}${k==='support'&&openT?`<span class="bdg">${openT}</span>`:k==='referrals'&&pendRef?`<span class="bdg">${pendRef}</span>`:''}</button>`).join('')}`).join('')}
+    <div style="flex:1"></div><button data-a="openapp">Open the app ↗</button><button data-a="signout">Sign out</button></aside>
+    <main><div class="top"><h1>${E(title)}</h1><span class="who">${E(user.email)}</span><button class="btn" data-a="reload">↻ Refresh</button></div>${V()}</main></div>${drawer?drawer():''}`;
+}
+function gate(){ root.innerHTML=`<form class="gate card" data-f="signin"><div class="logo" style="color:var(--fg);padding:0 0 10px">MYAIFIT MANAGER</div><h2>Sign in</h2>
+  <label class="f">Email<input type="email" name="email" required autocomplete="email"></label><br><label class="f">Password<input type="password" name="pw" required autocomplete="current-password" style="min-height:38px;border:1px solid var(--line);border-radius:9px;padding:0 10px;width:100%"></label><br>
+  <button class="btn pri" style="width:100%">Sign in</button><p class="small muted">Use the same account as the app.</p></form>`; }
+
+/* ---------- overview ---------- */
+function vOverview(){
+  const M=D.members.filter(m=>!m.is_admin), S=M.map(m=>({m,s:st(m)}));
+  const n=k=>S.filter(x=>x.s[0]===k).length; const pl=plans();
+  const mrr=S.filter(x=>x.s[0]==='paying').reduce((t,{m})=>{const p=pl[m.sub_tier==='pro'?'pro':'standard']; return t+(m.sub_plan==='yearly'?p.yearly/12:p.monthly);},0);
+  const days=[...Array(30)].map((_,i)=>{const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-29+i); return d;});
+  const per=days.map(d=>M.filter(m=>new Date(m.created_at)>=d&&new Date(m.created_at)<+d+864e5).length); const mx=Math.max(1,...per);
+  const src={}; M.forEach(m=>{const k=m.source||'not answered'; src[k]=(src[k]||0)+1;}); const sr=Object.entries(src).sort((a,b)=>b[1]-a[1]); const smx=Math.max(1,...sr.map(x=>x[1]));
+  const k=(v,l,go)=>`<button class="kpi" ${go?`data-a="nav" data-v="${go}"`:''}><b>${v}</b><span>${l}</span></button>`;
+  return `<div class="kpis">${k(M.length,'Members','members')}${k(n('trial'),'On free trial','members')}${k(n('paying'),'Paying','payments')}${k(money(mrr),'Monthly revenue','payments')}${k(n('trialover'),'Trial ended, not paid','members')}${k(n('free'),'Free access','members')}${k(M.filter(m=>Date.now()-new Date(m.created_at)<7*864e5).length,'New this week','members')}${k(D.tickets.filter(t=>t.status==='open').length,'Open tickets','support')}</div>
+    <div class="cols"><div class="card"><h2>Sign-ups, last 30 days</h2><div class="bars">${per.map((v,i)=>`<div style="height:${100*v/mx}%" data-t="${days[i].toLocaleDateString('en-CA',{month:'short',day:'numeric'})}: ${v}"></div>`).join('')}</div></div>
+      <div class="card"><h2>Where they heard about you</h2>${sr.map(([s,v])=>`<div class="hbar"><span>${E(s)}</span><i style="width:${100*v/smx}%"></i><b>${v}</b></div>`).join('')||'<p class="muted">No data yet.</p>'}</div></div>
+    <div class="card" style="margin-top:14px"><h2>Newest members</h2>${memberTable(M.slice(0,8),false)}</div>`;
+}
+
+/* ---------- members ---------- */
+function memberTable(list,checks=true){
+  if(!list.length) return '<div class="empty">No members here.</div>';
+  const ref=id=>{ const r=D.members.find(x=>x.id===id); return r?E(r.display_name||r.email):''; };
+  return `<div class="tbl"><table><thead><tr>${checks?`<th><input type="checkbox" data-a="selall" ${list.every(m=>sel.has(m.id))?'checked':''} aria-label="Select all"></th>`:''}<th>Member</th><th>Access</th><th>Trial ends</th><th>Joined</th><th>Source</th><th>Invited by</th></tr></thead><tbody>
+    ${list.map(m=>{const s=st(m); return `<tr class="row ${sel.has(m.id)?'sel':''}" data-a="member" data-v="${m.id}">${checks?`<td><input type="checkbox" data-a="sel" data-v="${m.id}" ${sel.has(m.id)?'checked':''} aria-label="Select"></td>`:''}
+      <td><b>${E(m.display_name||'—')}</b><div class="small muted">${E(m.email)}</div></td><td><span class="pill ${s[2]}">${E(s[1])}</span></td><td>${m.trial_ends_at?day(m.trial_ends_at):'–'}</td><td>${day(m.created_at)}</td><td>${E(m.source||'–')}</td><td>${m.referred_by?ref(m.referred_by):'–'}</td></tr>`;}).join('')}</tbody></table></div>`;
+}
+function vMembers(){
+  const F=[['all','All'],['new','New'],['trial','On trial'],['trialover','Trial ended'],['paying','Paying'],['free','Free access'],['lapsed','Cancelled'],['blocked','Blocked'],['admin','Managers']];
+  const L=D.members.filter(m=>(filt==='all'||st(m)[0]===filt) && (!q||(m.email+' '+(m.display_name||'')).toLowerCase().includes(q)));
+  return `<div class="bar"><input type="search" id="q" placeholder="Search name or email" value="${E(q)}" style="max-width:320px"><div class="chips">${F.map(([k,l])=>`<button class="chip" data-a="filt" data-v="${k}" aria-pressed="${filt===k}">${l} ${k==='all'?D.members.length:D.members.filter(m=>st(m)[0]===k).length}</button>`).join('')}</div></div>
+    ${memberTable(L)}
+    ${sel.size?`<div class="bulk"><b>${sel.size} selected</b><span style="flex:1"></span>
+      <button class="btn sm" data-a="bulk" data-v="approve">Approve</button>
+      <select id="bTier"><option value="pro">${E(tn('pro'))}</option><option value="standard">${E(tn('standard'))}</option></select>
+      <button class="btn sm" data-a="bulk" data-v="free">Give free access</button>
+      <input type="number" id="bDays" value="${D.cfg.trial_days||10}" min="1" max="365" style="width:70px"> <button class="btn sm" data-a="bulk" data-v="trial">Give trial days</button>
+      <button class="btn sm" data-a="bulk" data-v="none">Remove free access</button>
+      <button class="btn sm" data-a="bulk" data-v="block">Block</button><button class="btn sm" data-a="bulk" data-v="unblock">Unblock</button>
+      <button class="btn sm" data-a="bulk" data-v="delete" style="color:#ff8a80">Delete</button><button class="btn sm" data-a="selnone">Clear</button></div>`:''}`;
+}
+function memberDrawer(id){ return ()=>{ const m=D.members.find(x=>x.id===id); if(!m) return ''; const s=st(m);
+  const mode=m.free_access?'free':(m.trial_ends_at&&new Date(m.trial_ends_at)>Date.now())?'trial':'none';
+  const until=m.trial_ends_at&&new Date(m.trial_ends_at)>Date.now()?new Date(m.trial_ends_at).toISOString().slice(0,10):new Date(Date.now()+(D.cfg.trial_days||10)*864e5).toISOString().slice(0,10);
+  const refs=D.members.filter(x=>x.referred_by===m.id); const tk=D.tickets.filter(t=>t.user_id===m.id);
+  return `<div class="drawer"><div style="display:flex;justify-content:space-between;align-items:center"><h2>${E(m.display_name||m.email)}</h2><button class="btn sm" data-a="close">✕</button></div>
+    <div><span class="pill ${s[2]}">${E(s[1])}</span> <span class="muted small">${E(m.email)}</span></div>
+    <div class="card" style="padding:14px"><table class="small"><tr><td class="muted">Joined</td><td>${day(m.created_at)}</td></tr><tr><td class="muted">Source</td><td>${E(m.source||'–')}</td></tr><tr><td class="muted">Approval</td><td>${E(m.status)}</td></tr><tr><td class="muted">Subscription</td><td>${E(m.sub_status||'none')}${m.sub_plan?' · '+E(m.sub_plan):''}${m.sub_period_end?' · until '+day(m.sub_period_end):''}</td></tr><tr><td class="muted">Coupon used</td><td>${E(m.coupon_code||'–')}</td></tr><tr><td class="muted">Invite code</td><td>${E(m.ref_code||'–')}</td></tr><tr><td class="muted">Friends invited</td><td>${refs.length}</td></tr></table></div>
+    ${m.is_admin&&m.id===user.id?'<p class="muted">This is you.</p>':`
+    <form class="card" data-f="access" data-id="${m.id}" style="padding:14px"><h2>Access</h2><div class="form">
+      <label class="f">Access<select name="mode"><option value="none" ${mode==='none'?'selected':''}>No free access</option><option value="trial" ${mode==='trial'?'selected':''}>Free until a date</option><option value="free" ${mode==='free'?'selected':''}>Free forever</option></select></label>
+      <label class="f">Level<select name="tier"><option value="pro" ${(m.access_tier||m.trial_tier||'pro')==='pro'?'selected':''}>${E(tn('pro'))} (AI coach)</option><option value="standard" ${(m.access_tier||m.trial_tier)==='standard'?'selected':''}>${E(tn('standard'))}</option></select></label>
+      <label class="f">Until<input type="date" name="until" value="${until}"></label>
+      <button class="btn hot">Save access</button></div></form>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${m.status!=='approved'?`<button class="btn" data-a="m1" data-v="approve" data-id="${m.id}">Approve</button>`:''}
+      ${m.status==='rejected'?`<button class="btn" data-a="m1" data-v="unblock" data-id="${m.id}">Unblock</button>`:`<button class="btn" data-a="m1" data-v="block" data-id="${m.id}">Block</button>`}
+      <button class="btn" data-a="m1" data-v="${m.is_admin?'unmanager':'manager'}" data-id="${m.id}">${m.is_admin?'Remove manager role':'Make manager'}</button>
+      ${m.referred_by&&!m.ref_rewarded_at?`<button class="btn" data-a="m1" data-v="reward" data-id="${m.id}">Approve referral reward</button>`:''}
+      <button class="btn bad" data-a="m1" data-v="delete" data-id="${m.id}">Delete account</button></div>`}
+    ${tk.length?`<div class="card" style="padding:14px"><h2>Support tickets</h2>${tk.map(t=>`<div class="setrow"><span>${E(t.subject)}</span><button class="btn sm" data-a="ticket" data-v="${t.id}">Open</button></div>`).join('')}</div>`:''}
+  </div>`; }; }
+
+/* ---------- invites ---------- */
+function inviteText(i){ return `Hi! I've set you up with ${i.kind==='free'?'free '+tn(i.tier)+' access':'a free '+i.days+'-day trial of '+tn(i.tier)} on MyAIFit. Sign up with ${i.email} here: https://myaifit.ca/app/#signup`; }
+function vInvites(){ const open=D.invites.filter(i=>!i.used_at), used=D.invites.filter(i=>i.used_at);
+  return `<form class="card" data-f="invite"><h2>Invite someone</h2><div class="form">
+    <label class="f">Email<input type="email" name="email" required placeholder="friend@example.com"></label>
+    <label class="f">Access<select name="kind"><option value="trial">Free trial</option><option value="free">Free forever</option></select></label>
+    <label class="f">Level<select name="tier"><option value="pro">${E(tn('pro'))}</option><option value="standard">${E(tn('standard'))}</option></select></label>
+    <label class="f">Trial days<input type="number" name="days" value="${D.cfg.trial_days||10}" min="1" max="365"></label>
+    <label class="f full">Private note<input type="text" name="note" maxlength="200"></label><button class="btn hot">Create invite</button></div>
+    <p class="small muted">They get this access automatically when they sign up with this email. Existing members get it right away.</p></form>
+  <div class="card" style="margin-top:14px"><h2>Waiting to sign up (${open.length})</h2>${open.length?`<div class="tbl"><table><thead><tr><th>Email</th><th>Access</th><th>Note</th><th>Created</th><th></th></tr></thead><tbody>${open.map(i=>`<tr><td>${E(i.email)}</td><td>${i.kind==='free'?'Free':i.days+'-day trial'} · ${E(tn(i.tier))}</td><td>${E(i.note||'')}</td><td>${day(i.created_at)}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-a="invcopy" data-v="${i.id}">Copy message</button> <a class="btn sm" href="mailto:${encodeURIComponent(i.email)}?subject=${encodeURIComponent('Your MyAIFit invite')}&body=${encodeURIComponent(inviteText(i))}">Email</a> <button class="btn sm bad" data-a="invcancel" data-v="${i.id}">Cancel</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No open invites.</div>'}</div>
+  ${used.length?`<div class="card" style="margin-top:14px"><h2>Joined from invites</h2>${used.map(i=>`<div class="setrow"><span>${E(i.email)}</span><span class="muted small">joined ${day(i.used_at)}</span></div>`).join('')}</div>`:''}`; }
+
+/* ---------- referrals ---------- */
+function vReferrals(){ const R=D.members.filter(m=>m.referred_by); const by=id=>D.members.find(x=>x.id===id);
+  return `<div class="card"><div class="setrow"><div><b>Reward for the inviter</b><div class="small muted">Free days added when you approve a referral.</div></div><div style="display:flex;gap:8px"><input type="number" id="refDays" value="${D.cfg.referral_days??7}" min="0" max="365" style="width:90px"><button class="btn pri" data-a="refdays">Save</button></div></div></div>
+  <div class="card" style="margin-top:14px"><h2>Referred sign-ups (${R.length})</h2>${R.length?`<div class="tbl"><table><thead><tr><th>New member</th><th>Invited by</th><th>Joined</th><th>Status</th><th>Reward</th></tr></thead><tbody>${R.map(m=>{const r=by(m.referred_by); const s=st(m); return `<tr><td><b>${E(m.display_name||m.email)}</b><div class="small muted">${E(m.email)}</div></td><td>${r?E(r.display_name||r.email):'–'}</td><td>${day(m.created_at)}</td><td><span class="pill ${s[2]}">${E(s[1])}</span></td><td>${m.ref_rewarded_at?`<span class="pill good">Given ${day(m.ref_rewarded_at)}</span>`:`<button class="btn sm hot" data-a="m1" data-v="reward" data-id="${m.id}">Approve reward</button>`}</td></tr>`;}).join('')}</tbody></table></div>`:'<div class="empty">No referrals yet. Members find their invite link in the app under For You › Invite friends.</div>'}</div>`; }
+
+/* ---------- coupons ---------- */
+function vCoupons(){ return `<form class="card" data-f="coupon"><h2>Create or edit a coupon</h2><div class="form">
+    <label class="f">Code<input type="text" name="code" required placeholder="SPRING25" style="text-transform:uppercase"></label>
+    <label class="f">Type<select name="kind"><option value="percent">% off</option><option value="amount">CA$ off</option><option value="trial_days">Extra free days</option></select></label>
+    <label class="f">Value<input type="number" name="value" required min="1" step="0.01" placeholder="25"></label>
+    <label class="f">Expires (optional)<input type="date" name="exp"></label>
+    <label class="f">Max uses (optional)<input type="number" name="max" min="1"></label>
+    <label class="f">Note<input type="text" name="note" maxlength="200"></label><button class="btn hot">Save coupon</button></div>
+    <p class="small muted">"Extra free days" works now. % and CA$ off are saved on the member and applied at checkout once Stripe is live (create the same coupon in Stripe).</p></form>
+  <div class="card" style="margin-top:14px"><h2>Coupons</h2>${D.coupons.length?`<div class="tbl"><table><thead><tr><th>Code</th><th>Gives</th><th>Used</th><th>Expires</th><th>Status</th><th></th></tr></thead><tbody>${D.coupons.map(c=>`<tr><td><b>${E(c.code)}</b><div class="small muted">${E(c.note||'')}</div></td><td>${c.kind==='percent'?c.value+'% off':c.kind==='amount'?money(c.value)+' off':c.value+' free days'}</td><td>${c.uses}${c.max_uses?' / '+c.max_uses:''}</td><td>${c.expires_at?day(c.expires_at):'Never'}</td><td><button class="sw" role="switch" aria-checked="${c.active}" data-a="coupontoggle" data-v="${E(c.code)}" aria-label="Active"></button></td><td><button class="btn sm bad" data-a="coupondel" data-v="${E(c.code)}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No coupons yet.</div>'}</div>`; }
+
+/* ---------- support ---------- */
+let openTicket=null, msgs=null;
+function vSupport(){ if(openTicket){ const t=D.tickets.find(x=>x.id===openTicket); if(t) return ticketView(t); }
+  const L=D.tickets.filter(t=>ticketF==='all'||t.status===ticketF);
+  return `<div class="bar chips">${[['open','Needs reply'],['answered','Answered'],['closed','Closed'],['all','All']].map(([k,l])=>`<button class="chip" data-a="tf" data-v="${k}" aria-pressed="${ticketF===k}">${l} ${k==='all'?D.tickets.length:D.tickets.filter(t=>t.status===k).length}</button>`).join('')}</div>
+    ${L.length?`<div class="tbl"><table><thead><tr><th>Subject</th><th>Member</th><th>Updated</th><th>Status</th></tr></thead><tbody>${L.map(t=>`<tr class="row" data-a="ticket" data-v="${t.id}"><td><b>${E(t.subject)}</b></td><td>${E(t.email)}</td><td>${day(t.updated_at)}</td><td><span class="pill ${t.status==='open'?'warn':t.status==='answered'?'good':''}">${t.status==='open'?'Needs reply':t.status==='answered'?'Answered':'Closed'}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nothing here.</div>'}`; }
+function ticketView(t){ return `<button class="btn" data-a="ticket" data-v="">← All tickets</button><div class="card" style="margin-top:12px;display:flex;flex-direction:column;gap:10px"><h2>${E(t.subject)}</h2><div class="small muted">${E(t.email)} · opened ${day(t.created_at)}</div>
+  ${msgs===null?'<p class="muted">Loading…</p>':msgs.map(m=>`<div class="msg ${m.from_staff?'me':'them'}">${E(m.body)}<div class="small" style="opacity:.7;margin-top:4px">${m.from_staff?'You':'Member'} · ${new Date(m.created_at).toLocaleString('en-CA')}</div></div>`).join('')}
+  ${t.status!=='closed'?`<form data-f="reply" data-id="${t.id}" style="display:flex;flex-direction:column;gap:8px"><textarea name="body" required placeholder="Write a reply"></textarea><div style="display:flex;gap:8px"><button class="btn hot">Send reply</button><button type="button" class="btn" data-a="tstatus" data-v="closed" data-id="${t.id}">Close ticket</button></div></form>`:`<button class="btn" data-a="tstatus" data-v="open" data-id="${t.id}">Reopen</button>`}</div>`; }
+
+/* ---------- content ---------- */
+const CT=[['exercise','Exercises'],['program','Programs'],['recipe','Recipes'],['article','Articles']];
+const PFX={exercise:'ex',program:'pg',recipe:'rc',article:'ad'};
+function merged(kind){ const rows=D.content.filter(c=>c.kind===kind); const out=(base[kind]||[]).map(o=>{const r=rows.find(x=>x.id===o.id); return {...o,...(r?r.data:{}),_hidden:r?r.hidden:false,_edited:!!r,_custom:false};});
+  rows.filter(r=>!out.find(o=>o.id===r.id)).forEach(r=>out.push({id:r.id,...r.data,_hidden:r.hidden,_edited:true,_custom:true})); return out; }
+const imgOf=(kind,o)=>o.img||`../img/${PFX[kind]}-${o.id}.webp`;
+function vContent(){ const L=merged(ctype).filter(o=>!q||((o.name||o.title||'')+' '+o.id).toLowerCase().includes(q));
+  return `<div class="bar"><div class="chips">${CT.map(([k,l])=>`<button class="chip" data-a="ctype" data-v="${k}" aria-pressed="${ctype===k}">${l} ${merged(k).length}</button>`).join('')}</div><input type="search" id="q" placeholder="Search" value="${E(q)}" style="max-width:260px"><span style="flex:1"></span><button class="btn hot" data-a="cnew">+ Add ${CT.find(x=>x[0]===ctype)[1].slice(0,-1).toLowerCase()}</button></div>
+  <div class="tbl"><table><thead><tr><th></th><th>Name</th><th>${ctype==='exercise'?'Muscles':ctype==='recipe'?'Calories · protein':ctype==='program'?'Length':'Topic'}</th><th>Status</th><th></th></tr></thead><tbody>
+  ${L.map(o=>`<tr class="row" data-a="cedit" data-v="${E(o.id)}"><td style="width:60px"><div class="thumb" style="background-image:url('${E(imgOf(ctype,o))}')"></div></td><td><b>${E(o.name||o.title)}</b><div class="small muted">${E(o.id)}</div></td>
+    <td>${ctype==='exercise'?E((o.muscles||[]).join(', ')):ctype==='recipe'?`${o.kcal} cal · ${o.p} g`:ctype==='program'?`${o.weeks} wk · ${o.days} days`:E(o.tag||'')}</td>
+    <td>${o._hidden?'<span class="pill bad">Hidden</span>':o._custom?'<span class="pill acc">Added</span>':o._edited?'<span class="pill warn">Edited</span>':'<span class="pill good">Live</span>'}</td>
+    <td style="text-align:right"><button class="btn sm" data-a="chide" data-v="${E(o.id)}">${o._hidden?'Show':'Hide'}</button></td></tr>`).join('')}</tbody></table></div>`; }
+function planText(pl){ if(!Array.isArray(pl)||!pl.length) return ''; const ex=merged('exercise'); const nm=id=>(ex.find(e=>e.id===id)||{}).name||id;
+  return pl.map(d=>[d.name,...d.ex.map(x=>`${nm(x.id)}, ${x.sets}x${x.reps}${x.kg?', '+x.kg:''}`)].join('\n')).join('\n\n'); }
+function parsePlan(txt){ const ex=merged('exercise'); const by=new Map(ex.map(e=>[e.name.trim().toLowerCase(),e.id])); const bad=[]; const days=[];
+  for(const block of String(txt||'').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean)){ const L=block.split('\n').map(x=>x.trim()).filter(Boolean); const day={name:L[0].slice(0,40),ex:[]};
+    for(const line of L.slice(1)){ const parts=line.split(',').map(x=>x.trim()); const id=by.get((parts[0]||'').toLowerCase()); if(!id){ bad.push(parts[0]); continue; }
+      const m=/(\d+)\s*[x×]\s*(\d+)/i.exec(parts[1]||''); day.ex.push({id,sets:m?Math.min(10,+m[1]):3,reps:m?Math.min(120,+m[2]):10,kg:Math.max(0,Math.min(400,parseFloat(parts[2])||0)),rest:90}); }
+    if(day.ex.length) days.push(day); }
+  return {days,bad}; }
+function contentDrawer(id){ return ()=>{ const isNew=!id; const o=isNew?{id:'',_custom:true}:merged(ctype).find(x=>x.id===id)||{}; const k=ctype;
+  const f=(n,l,v,type='text',extra='')=>`<label class="f ${type==='textarea'?'full':''}">${l}${type==='textarea'?`<textarea name="${n}" ${extra}>${E(v)}</textarea>`:`<input type="${type}" name="${n}" value="${E(v??'')}" ${extra}>`}</label>`;
+  const sel=(n,l,opts,v)=>`<label class="f">${l}<select name="${n}">${opts.map(([a,b])=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${E(b)}</option>`).join('')}</select></label>`;
+  let fields='';
+  if(k==='exercise') fields=f('name','Name',o.name)+f('cue','How to do it',o.cue,'textarea')+(o._custom?sel('pattern','Movement',[['squat','Squat'],['hinge','Hinge'],['hpush','Horizontal push'],['vpush','Vertical push'],['hpull','Horizontal pull'],['vpull','Vertical pull'],['iso_legs','Legs isolation'],['iso_upper','Upper isolation'],['core','Core'],['cardio','Cardio'],['mobility','Mobility']],o.pattern||'core')+f('muscles','Muscles (comma separated)',(o.muscles||[]).join(', '))+sel('needs','Equipment',[['bodyweight','None'],['dumbbell','Dumbbell'],['barbell','Barbell'],['kettlebell','Kettlebell'],['cable','Cable'],['machine','Machine'],['band','Band'],['bench','Bench'],['pullup','Pull-up bar']],(o.needs||['bodyweight'])[0])+sel('load','Logged as',[['bodyweight','Reps'],['dumbbell','Weight + reps'],['time','Time']],o.load||'bodyweight')+sel('level','Level',[[1,'Beginner'],[2,'Intermediate'],[3,'Advanced']],o.level||1):'');
+  if(k==='program') fields=f('name','Name',o.name)+f('for','Who it is for',o.for)+f('weeks','Weeks',o.weeks||4,'number')+f('days','Days a week',o.days||3,'number')+sel('goal','Goal',[['general','Feel fit'],['strength','Strength'],['muscle','Muscle'],['lean','Get lean']],o.goal||'general')+sel('split','Split',[['full','Full body'],['ul','Upper / lower'],['ppl','Push / pull / legs']],o.split||'full')+f('blurb','Description',o.blurb,'textarea')+f('plan','Workouts in this plan (optional). One day per block, separated by a blank line. First line: the day name. Then one exercise per line: name, sets x reps, kg. Example: Goblet Squat, 3x10, 16',planText(o.plan),'textarea','style="min-height:220px;font-family:ui-monospace,monospace" list="exnames"')+`<datalist id="exnames">${merged('exercise').map(e=>`<option value="${E(e.name)}">`).join('')}</datalist><p class="small muted full" style="margin:0">Exercise names must match the Exercises list (spelling, not capitals). Leave this empty and members get workouts built automatically from the goal and split above.</p>`;
+  if(k==='recipe') fields=f('name','Name',o.name)+sel('meal','Meal',[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snack','Snack']],o.meal||'lunch')+f('kcal','Calories',o.kcal,'number')+f('p','Protein g',o.p,'number')+f('c','Carbs g',o.c,'number')+f('f','Fat g',o.f,'number')+f('mins','Minutes',o.mins,'number')+f('ing','Ingredients (one per line)',(o.ing||[]).join('\n'),'textarea')+f('steps','Steps (one per line)',(o.steps||[]).join('\n'),'textarea');
+  if(k==='article') fields=f('title','Title',o.title)+f('tag','Topic',o.tag)+f('body','Text (one paragraph per line)',(o.body||[]).join('\n'),'textarea','style="min-height:200px"');
+  return `<div class="drawer"><div style="display:flex;justify-content:space-between;align-items:center"><h2>${isNew?'Add':'Edit'} ${k}</h2><button class="btn sm" data-a="close">✕</button></div>
+    <div class="thumb big" id="cimg" style="background-image:url('${E(isNew?'':imgOf(k,o))}')"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn">Upload photo<input type="file" accept="image/*" id="cfile" hidden></label><button class="btn" data-a="aiimg">✨ Make photo with AI</button></div>
+    <form data-f="content" data-id="${E(o.id)}" class="form" style="grid-template-columns:1fr 1fr">${isNew?f('newid','ID (letters, numbers, dashes)','', 'text','required pattern="[a-z0-9_-]{2,60}"'):''}${fields}<input type="hidden" name="img" value="${E(o.img||'')}">
+      <label class="f full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="hidden" ${o._hidden?'checked':''}> Hidden from members</label>
+      <div class="full" style="display:flex;gap:8px"><button class="btn hot">Save</button>${!isNew&&o._edited&&!o._custom?`<button type="button" class="btn" data-a="creset" data-v="${E(o.id)}">Restore original</button>`:''}${o._custom&&!isNew?`<button type="button" class="btn bad" data-a="creset" data-v="${E(o.id)}">Delete</button>`:''}</div></form></div>`; }; }
+
+/* ---------- announcements / website / plans / payments / settings ---------- */
+function vAnnounce(){ const a=D.cfg.announcement||{}; return `<form class="card" data-f="announce"><h2>Banner on every member's home screen</h2><div class="form">
+  <label class="f">Title<input type="text" name="title" value="${E(a.title||'')}" maxlength="60"></label><label class="f full">Message<textarea name="text" maxlength="300">${E(a.text||'')}</textarea></label>
+  <label class="f">Link (optional)<input type="url" name="link" value="${E(a.link||'')}"></label>
+  <label class="f" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="on" ${a.on?'checked':''}> Show it now</label><button class="btn hot">Publish</button></div>
+  <p class="small muted">Members can dismiss it. Publishing a new message shows it again to everyone.</p></form>`; }
+const SITE=[['hero_kicker','Small line above the headline','Training · Nutrition · Progress'],['hero_title','Headline (use | for a new line)','Stronger|every|week.'],['hero_lead','Text under the headline','A plan built for your body, your goal and your gym, with the weight and reps for every set.'],['cta','Main button','Start free'],['features_title','Features heading','Everything to get in shape.'],['features_lead','Features text','Five tools that work together.'],['how_title','How it works heading','Set up once. Then show up.'],['coach_title','AI coach heading','A coach in your pocket.'],['final_title','Bottom heading (use | for a new line)','Your first plan|is one minute away.'],['final_lead','Bottom text','No more guessing at the gym.']];
+function vWebsite(){ const t=D.cfg.site_text||{}; return `<form class="card" data-f="website"><h2>Text on myaifit.ca</h2><p class="small muted">Leave a box empty to keep the current text.</p><div class="form" style="grid-template-columns:1fr">
+  ${SITE.map(([k,l,ph])=>`<label class="f">${l}<input type="text" name="${k}" value="${E(t[k]||'')}" placeholder="${E(ph)}"></label>`).join('')}<button class="btn hot">Publish website text</button></div>
+  <p class="small"><a href="../" target="_blank">Open the website ↗</a></p></form>`; }
+const DEF_FEATS=[{t:'Smart Training',d:'Workouts planned set by set, adjusting every session',s:true,p:true},{t:'Smart Nutrition',d:'Daily calories, protein, meal log and recipes',s:true,p:true},{t:'Body tracker',d:'Weight, every body measurement, body fat estimate and PDF report',s:true,p:true},{t:'Tracker & Analytics',d:'Logging, streaks, records, trends and recovery',s:true,p:true},{t:'AI Coach',d:'Ask anything about your plan, food or soreness',s:false,p:true},{t:'AI analysis',d:'The coach reviews your body numbers and recent workouts',s:false,p:true}];
+function vPlans(){ const pl=plans(); const F=D.cfg.features||DEF_FEATS; const fc=D.cfg.free_core!==false;
+  return `<div class="card" style="margin-bottom:14px"><h2>Pricing model</h2><div class="setrow"><div><b>Everything except AI is free</b><div class="small muted">On: workouts, meal tracker, body tracker, timers and own plans are free for every member. Only the AI (coach chat, AI plan, AI body analysis) needs ${E(pl.pro.name)} or its free trial. Off: members need a trial or a paid plan to use the app at all.</div></div><button class="sw" role="switch" aria-checked="${fc}" data-a="freecore" aria-label="Everything except AI is free"></button></div></div>
+  <form class="card" data-f="plans"><h2>Plans and prices (CAD)</h2><div class="form">${['standard','pro'].map(k=>`<label class="f">${k==='pro'?'Plan with AI coach':'Plan without AI coach'} name<input type="text" name="${k}_name" value="${E(pl[k].name)}" required></label><label class="f">Monthly<input type="number" step="0.01" name="${k}_monthly" value="${pl[k].monthly}"></label><label class="f">Yearly<input type="number" step="0.01" name="${k}_yearly" value="${pl[k].yearly}"></label>`).join('')}<button class="btn hot">Save plans</button></div></form>
+  <form class="card" data-f="features" style="margin-top:14px"><h2>What each plan includes</h2><div class="tbl"><table><thead><tr><th>Feature</th><th>Description</th><th>${fc?'Free':E(pl.standard.name)}</th><th>${E(pl.pro.name)}</th></tr></thead><tbody>
+    ${F.map((x,i)=>`<tr><td><input type="text" name="t${i}" value="${E(x.t)}"></td><td><input type="text" name="d${i}" value="${E(x.d)}"></td><td><input type="checkbox" name="s${i}" ${x.s?'checked':''}></td><td><input type="checkbox" name="p${i}" ${x.p?'checked':''}></td></tr>`).join('')}
+    <tr><td><input type="text" name="t${F.length}" placeholder="New feature"></td><td><input type="text" name="d${F.length}"></td><td><input type="checkbox" name="s${F.length}"></td><td><input type="checkbox" name="p${F.length}" checked></td></tr></tbody></table></div>
+    <p class="small muted">Clear a feature's name to remove it. Shown on the membership screen.</p><button class="btn hot">Save features</button></form>
+  <div class="card" style="margin-top:14px"><h2>Free trial</h2><div class="setrow"><div><b>Trial length for new members</b><div class="small muted">0 turns free trials off.</div></div><div style="display:flex;gap:8px"><input type="number" id="trialDays" value="${D.cfg.trial_days??10}" min="0" max="365" style="width:90px"><button class="btn pri" data-a="trialdays">Save</button></div></div></div>`; }
+function vPayments(){ const M=D.members.filter(m=>m.sub_status); const pl=plans(); const pay=D.members.filter(m=>st(m)[0]==='paying');
+  const mrr=pay.reduce((t,m)=>{const p=pl[m.sub_tier==='pro'?'pro':'standard']; return t+(m.sub_plan==='yearly'?p.yearly/12:p.monthly);},0);
+  const ended=D.members.filter(m=>m.trial_ends_at&&new Date(m.trial_ends_at)<Date.now()).length, conv=D.members.filter(m=>m.trial_ends_at&&m.sub_status).length;
+  const live=Object.values(cfg.paymentLinks||{}).some(Boolean);
+  return `${live?'':`<div class="card" style="border-color:var(--warn);background:var(--warn-soft);margin-bottom:14px"><b>Test mode.</b> Stripe isn't connected yet, so nobody can be charged. Members use the free trial and coupons for extra days. When your Stripe account is active, this page fills with real subscriptions.</div>`}
+  <div class="kpis"><div class="kpi"><b>${money(mrr)}</b><span>Monthly revenue</span></div><div class="kpi"><b>${money(mrr*12)}</b><span>Yearly run rate</span></div><div class="kpi"><b>${pay.length}</b><span>Paying</span></div><div class="kpi"><b>${D.members.filter(m=>m.sub_status==='past_due').length}</b><span>Payment failed</span></div><div class="kpi"><b>${ended?Math.round(100*conv/ended)+'%':'–'}</b><span>Trials that paid</span></div></div>
+  <div class="card"><h2>Subscriptions</h2>${M.length?`<div class="tbl"><table><thead><tr><th>Member</th><th>Plan</th><th>Status</th><th>Renews / ends</th></tr></thead><tbody>${M.map(m=>`<tr class="row" data-a="member" data-v="${m.id}"><td>${E(m.display_name||m.email)}<div class="small muted">${E(m.email)}</div></td><td>${E(tn(m.sub_tier))} · ${E(m.sub_plan||'')}</td><td><span class="pill ${st(m)[2]}">${E(m.sub_status)}</span></td><td>${day(m.sub_period_end)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No subscriptions yet.</div>'}
+  ${cfg.stripeDashboardUrl?`<p><a class="btn" href="${E(cfg.stripeDashboardUrl)}" target="_blank" rel="noopener">Open Stripe ↗</a></p>`:''}</div>`; }
+function vSettings(){ const c=D.cfg; return `<div class="card"><h2>AI coach</h2>
+  <div class="setrow"><div><b>AI coach is on</b><div class="small muted">Off hides the coach for every member. You keep access to test it.</div></div><button class="sw" role="switch" aria-checked="${c.coach_enabled!==false}" data-a="coachtoggle" aria-label="AI coach on"></button></div>
+  <div class="setrow"><div><b>Questions per member per day</b><div class="small muted">Controls your OpenAI cost.</div></div><div style="display:flex;gap:8px"><input type="number" id="coachLimit" value="${c.coach_daily_limit??20}" min="0" max="500" style="width:90px"><button class="btn pri" data-a="coachlimit">Save</button></div></div></div>
+  <div class="card" style="margin-top:14px"><h2>Sign-ups</h2>
+  <div class="setrow"><div><b>Paying customers need my approval</b><div class="small muted">Off: anyone who pays gets in right away.</div></div><button class="sw" role="switch" aria-checked="${!!c.require_approval_for_paid}" data-a="approvaltoggle" aria-label="Approval needed"></button></div></div>`; }
+
+/* ---------- events ---------- */
+document.addEventListener('click',async ev=>{
+  const el=ev.target.closest('[data-a]'); if(!el) return; const a=el.dataset.a, v=el.dataset.v, id=el.dataset.id;
+  if(a==='sel'||a==='selall'){ ev.stopPropagation(); }
+  if(a==='nav'){ view=v; q=''; drawer=null; sel.clear(); openTicket=null; location.hash=v; render(); window.scrollTo(0,0); return; }
+  if(a==='reload'){ await load(); toast('Up to date'); return; }
+  if(a==='openapp'){ location.href='../app/'; return; }
+  if(a==='signout'){ await sb.auth.signOut(); user=null; acc=null; mfa=null; render(); return; }
+  if(a==='errclear'){ if(!confirm('Delete all error reports?')) return; await sb.rpc('admin_errors_clear'); errs=null; render(); return; }
+  if(a==='filt'){ filt=v; sel.clear(); render(); return; }
+  if(a==='sel'){ sel.has(v)?sel.delete(v):sel.add(v); render(); return; }
+  if(a==='selall'){ const L=[...document.querySelectorAll('[data-a=sel]')].map(x=>x.dataset.v); const all=L.every(x=>sel.has(x)); L.forEach(x=>all?sel.delete(x):sel.add(x)); render(); return; }
+  if(a==='selnone'){ sel.clear(); render(); return; }
+  if(a==='member'){ if(ev.target.closest('input')) return; drawer=memberDrawer(v); render(); return; }
+  if(a==='close'){ drawer=null; render(); return; }
+  if(a==='bulk'){ const ids=[...sel]; if(!ids.length) return; const tier=$('#bTier').value, days=+$('#bDays').value||10;
+    if(v==='delete' && !confirm(`Delete ${ids.length} account(s) and all their data? This can't be undone.`)) return;
+    let ok=0; for(const t of ids){ const m=D.members.find(x=>x.id===t); if(!m||m.is_admin) continue; let r=null;
+      if(v==='approve') r=await rpc('admin_set_status',{target:t,new_status:'approved'}); if(v==='block') r=await rpc('admin_set_status',{target:t,new_status:'rejected'}); if(v==='unblock') r=await rpc('admin_set_status',{target:t,new_status:'approved'});
+      if(v==='free') r=await rpc('admin_set_access',{target:t,mode:'free',tier,days:0}); if(v==='trial') r=await rpc('admin_set_access',{target:t,mode:'trial',tier,days}); if(v==='none') r=await rpc('admin_set_access',{target:t,mode:'none',tier:'pro',days:0});
+      if(v==='delete') r=await rpc('admin_delete_member',{target:t}); if(r) ok++; }
+    toast(`Done for ${ok} member${ok===1?'':'s'}`); sel.clear(); await load(); return; }
+  if(a==='m1'){ let r=null;
+    if(v==='approve') r=await rpc('admin_set_status',{target:id,new_status:'approved'},'Approved'); if(v==='block') r=await rpc('admin_set_status',{target:id,new_status:'rejected'},'Blocked'); if(v==='unblock') r=await rpc('admin_set_status',{target:id,new_status:'approved'},'Unblocked');
+    if(v==='manager') r=await rpc('admin_set_manager',{target:id,allow:true},'Now a manager'); if(v==='unmanager') r=await rpc('admin_set_manager',{target:id,allow:false},'Manager role removed');
+    if(v==='reward') r=await rpc('admin_reward_referral',{friend:id},'Reward given');
+    if(v==='delete'){ if(!confirm('Delete this account and all its data? This can\'t be undone.')) return; r=await rpc('admin_delete_member',{target:id},'Account deleted'); if(r) drawer=null; }
+    await load(); return; }
+  if(a==='invcopy'){ const i=D.invites.find(x=>x.id===v); navigator.clipboard.writeText(inviteText(i)).then(()=>toast('Copied')); return; }
+  if(a==='invcancel'){ await rpc('admin_cancel_invite',{invite:v},'Invite cancelled'); await load(); return; }
+  if(a==='refdays'){ await rpc('admin_set_referral_days',{days:+$('#refDays').value||0},'Saved'); await load(); return; }
+  if(a==='coupontoggle'){ const c=D.coupons.find(x=>x.code===v); await rpc('admin_coupon_save',{p_code:c.code,p_kind:c.kind,p_value:c.value,p_expires:c.expires_at,p_max:c.max_uses,p_active:!c.active,p_note:c.note},c.active?'Coupon paused':'Coupon active'); await load(); return; }
+  if(a==='coupondel'){ if(!confirm('Delete coupon '+v+'?')) return; await rpc('admin_coupon_delete',{p_code:v},'Deleted'); await load(); return; }
+  if(a==='tf'){ ticketF=v; render(); return; }
+  if(a==='ticket'){ openTicket=v||null; drawer=null; if(v){ view='support'; msgs=null; render(); const {data}=await sb.from('ticket_messages').select('*').eq('ticket_id',v).order('created_at'); msgs=data||[]; } render(); return; }
+  if(a==='tstatus'){ await rpc('ticket_set_status',{ticket:id,new_status:v},v==='closed'?'Closed':'Reopened'); await load(); return; }
+  if(a==='ctype'){ ctype=v; q=''; render(); return; }
+  if(a==='cedit'){ if(ev.target.closest('button')) return; drawer=contentDrawer(v); render(); return; }
+  if(a==='cnew'){ drawer=contentDrawer(null); render(); return; }
+  if(a==='chide'){ ev.stopPropagation(); const o=merged(ctype).find(x=>x.id===v); const row=D.content.find(c=>c.kind===ctype&&c.id===v); await rpc('admin_content_save',{p_kind:ctype,p_id:v,p_data:row?row.data:{},p_hidden:!o._hidden},o._hidden?'Visible again':'Hidden'); await load(); return; }
+  if(a==='creset'){ if(!confirm('Remove your changes to this item?')) return; await rpc('admin_content_reset',{p_kind:ctype,p_id:v},'Done'); drawer=null; await load(); return; }
+  if(a==='aiimg'){ const f=document.querySelector('form[data-f=content]'); const name=(f.elements.name||f.elements.title||{}).value||''; if(!name) return toast('Add a name first');
+    el.disabled=true; el.textContent='Making photo… (about 30 s)'; const {data:s}=await sb.auth.getSession();
+    const r=await fetch('../api/admin-image.php',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.session.access_token},body:JSON.stringify({kind:ctype,name,extra:(f.elements.cue||f.elements.ing||f.elements.blurb||{}).value||''})}).then(r=>r.json()).catch(e=>({error:String(e)}));
+    el.disabled=false; el.textContent='✨ Make photo with AI'; if(r.error) return toast(r.error); f.elements.img.value=r.url; $('#cimg').style.backgroundImage=`url('${r.url}')`; toast('Photo ready. Press Save.'); return; }
+  if(a==='trialdays'){ await rpc('admin_set_trial_days',{days:+$('#trialDays').value||0},'Saved'); await load(); return; }
+  if(a==='freecore'){ await rpc('admin_set_free_core',{on_:!(D.cfg.free_core!==false)},'Saved'); await load(); return; }
+  if(a==='coachtoggle'){ await rpc('admin_set_settings',{p:{coach_enabled:!(D.cfg.coach_enabled!==false)}},'Saved'); await load(); return; }
+  if(a==='coachlimit'){ await rpc('admin_set_settings',{p:{coach_daily_limit:+$('#coachLimit').value||0}},'Saved'); await load(); return; }
+  if(a==='approvaltoggle'){ await rpc('admin_set_config',{require_approval:!D.cfg.require_approval_for_paid},'Saved'); await load(); return; }
+});
+document.addEventListener('input',ev=>{ if(ev.target.id==='q'){ q=ev.target.value.trim().toLowerCase(); const pos=ev.target.selectionStart; render(); const n=$('#q'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } } });
+document.addEventListener('change',async ev=>{ if(ev.target.id!=='cfile') return; const file=ev.target.files[0]; if(!file) return; if(file.size>8e6) return toast('Pick a photo under 8 MB');
+  const path=`${ctype}/${Date.now()}-${file.name.replace(/[^a-z0-9.]+/gi,'-').toLowerCase()}`; toast('Uploading…');
+  const {error}=await sb.storage.from('media').upload(path,file,{upsert:true,contentType:file.type}); if(error) return toast(error.message);
+  const url=sb.storage.from('media').getPublicUrl(path).data.publicUrl; const f=document.querySelector('form[data-f=content]'); f.elements.img.value=url; $('#cimg').style.backgroundImage=`url('${url}')`; toast('Uploaded. Press Save.'); });
+document.addEventListener('submit',async ev=>{ const f=ev.target.closest('form[data-f]'); if(!f) return; ev.preventDefault(); const k=f.dataset.f, g=n=>(f.elements[n]?.value||'').trim();
+  if(k==='mfa'){ const {error}=await sb.auth.mfa.challengeAndVerify({factorId:mfaFid,code:g('code')}); if(error) return toast(error.message.includes('Invalid')?'That code didn\'t match. Try the newest one.':error.message); mfa=null; mfaQR=null; toast('✓ 2-step sign-in is on'); return boot(); }
+  const b=f.querySelector('button:not([type=button])'); if(b) b.disabled=true;
+  try{
+  if(k==='signin'){ const {error}=await sb.auth.signInWithPassword({email:g('email'),password:f.elements.pw.value}); if(error) toast(error.message==='Invalid login credentials'?'Email or password is wrong':error.message); else await boot(); return; }
+  if(k==='access'){ const mode=g('mode'); const days=Math.max(1,Math.ceil((new Date(g('until')+'T23:59')-Date.now())/864e5)); await rpc('admin_set_access',{target:f.dataset.id,mode,tier:g('tier'),days:mode==='trial'?days:0},'Access saved'); await load(); return; }
+  if(k==='invite'){ if(await rpc('admin_invite',{mail:g('email'),kind:g('kind'),tier:g('tier'),days:+g('days')||0,note:g('note')||null},'Invite created')){ await load(); } return; }
+  if(k==='coupon'){ await rpc('admin_coupon_save',{p_code:g('code'),p_kind:g('kind'),p_value:+g('value'),p_expires:g('exp')?new Date(g('exp')+'T23:59').toISOString():null,p_max:g('max')?+g('max'):null,p_active:true,p_note:g('note')||null},'Coupon saved'); await load(); return; }
+  if(k==='reply'){ await rpc('ticket_reply',{ticket:f.dataset.id,body:g('body')},'Reply sent'); await load(); const {data}=await sb.from('ticket_messages').select('*').eq('ticket_id',f.dataset.id).order('created_at'); msgs=data||[]; render(); return; }
+  if(k==='content'){ const isNew=!f.dataset.id; const id=isNew?g('newid').toLowerCase():f.dataset.id; if(!/^[a-z0-9_-]{2,60}$/.test(id)) return toast('ID: use small letters, numbers and dashes');
+    const lines=n=>g(n).split('\n').map(s=>s.trim()).filter(Boolean); const d={}; const num=n=>+g(n)||0;
+    if(ctype==='exercise'){ d.name=g('name'); d.cue=g('cue'); if(f.elements.pattern){ d.pattern=g('pattern'); d.muscles=g('muscles').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean); d.needs=[g('needs')]; d.load=g('load'); d.level=num('level'); } }
+    if(ctype==='program'){ Object.assign(d,{name:g('name'),for:g('for'),weeks:num('weeks'),days:num('days'),goal:g('goal'),split:g('split'),blurb:g('blurb')});
+      const pp=parsePlan(g('plan')); if(pp.bad.length) return toast('Not in the exercise list: '+pp.bad.slice(0,4).join(', ')+'. Check the spelling.'); if(pp.days.length){ d.plan=pp.days; d.days=pp.days.length; } }
+    if(ctype==='recipe') Object.assign(d,{name:g('name'),meal:g('meal'),kcal:num('kcal'),p:num('p'),c:num('c'),f:num('f'),mins:num('mins'),ing:lines('ing'),steps:lines('steps')});
+    if(ctype==='article') Object.assign(d,{title:g('title'),tag:g('tag'),body:lines('body')});
+    if(g('img')) d.img=g('img');
+    if(await rpc('admin_content_save',{p_kind:ctype,p_id:id,p_data:d,p_hidden:f.elements.hidden.checked},'Saved. Members see it next time they open the app.')){ drawer=null; await load(); } return; }
+  if(k==='announce'){ await rpc('admin_set_settings',{p:{announcement:{id:String(Date.now()),title:g('title'),text:g('text'),link:g('link'),on:f.elements.on.checked}}},'Published'); await load(); return; }
+  if(k==='website'){ const t={}; SITE.forEach(([n])=>{ if(g(n)) t[n]=g(n); }); await rpc('admin_set_settings',{p:{site_text:t}},'Website text published'); await load(); return; }
+  if(k==='plans'){ const P={}; for(const x of ['standard','pro']) P[x]={name:g(x+'_name'),monthly:+g(x+'_monthly'),yearly:+g(x+'_yearly')}; await rpc('admin_set_plans',{new_plans:P},'Plans saved'); await load(); return; }
+  if(k==='features'){ const F=[]; for(let i=0;i<40;i++){ if(!f.elements['t'+i]) break; const t=g('t'+i); if(t) F.push({t,d:g('d'+i),s:f.elements['s'+i].checked,p:f.elements['p'+i].checked}); } await rpc('admin_set_settings',{p:{features:F}},'Features saved'); await load(); return; }
+  } finally { if(b) b.disabled=false; }
+});
+async function boot(){ const {data}=await sb.auth.getSession(); user=data.session?.user||null; if(!user) return render();
+  if(await mfaCheck()) return render();
+  const {data:a}=await sb.rpc('my_access'); acc=a;
+  if(acc?.is_admin){ const {data:f}=await sb.auth.mfa.listFactors(); if(!(f?.totp||[]).some(x=>x.status==='verified')) return mfaEnrollStart(); await load(); } else render(); }
+window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h&&h!==view){ view=h; render(); } });
+boot();
+})();
+</script></body></html>
